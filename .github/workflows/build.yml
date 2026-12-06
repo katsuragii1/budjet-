@@ -1,0 +1,33 @@
+name: Build Offline EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies and build web app
+        run: |
+          npm install
+          npm run build
+
+      - name: Package into standalone EXE
+        run: |
+          npm install --save-dev electron electron-builder
+          npx electron-builder --win portable --config.main=electron.js --config.files="dist/**/*" --config.files="electron.js" --config.directories.output="release"
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Standalone-App
+          path: release/*.exe
